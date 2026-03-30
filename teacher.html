@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>Teacher Dashboard - Premium Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 1. Ultra Bright Animated Background */
+        body {
+            background: linear-gradient(-45deg, #1e1b4b, #312e81, #4338ca, #1e1b4b);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #f3f4f6;
+            padding: 20px;
+            overflow-x: hidden;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. Glassmorphism Panel */
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(15px);
+            -webkit-backdrop-filter: blur(15px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 30px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+            animation: fadeIn 0.8s ease-out;
+            position: relative;
+            z-index: 10;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(20px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* 3. Custom Scrollbar for Neatness */
+        ::-webkit-scrollbar { width: 8px; }
+        ::-webkit-scrollbar-track { background: rgba(0,0,0,0.1); }
+        ::-webkit-scrollbar-thumb { background: #818cf8; border-radius: 10px; }
+
+        /* 4. Table Styling */
+        table { border-collapse: separate; border-spacing: 0 10px; }
+        tr { background: rgba(255, 255, 255, 0.03); transition: all 0.3s ease; }
+        tr:hover { 
+            background: rgba(255, 255, 255, 0.08); 
+            transform: scale(1.01); 
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+        th { text-transform: uppercase; letter-spacing: 1px; color: #818cf8 !important; }
+
+        /* 5. Status & Mood Badges */
+        .status-badge {
+            background: rgba(129, 140, 248, 0.2);
+            color: #a5b4fc;
+            padding: 4px 12px;
+            border-radius: 50px;
+            font-size: 11px;
+            font-weight: 700;
+            border: 1px solid rgba(129, 140, 248, 0.3);
+        }
+
+        /* Buttons with Hover */
+        .btn-logout {
+            background: linear-gradient(135deg, #ef4444 0%, #991b1b 100%);
+            transition: all 0.4s ease;
+        }
+        .btn-logout:hover {
+            transform: translateY(-3px) scale(1.05);
+            box-shadow: 0 10px 20px rgba(239, 68, 68, 0.3);
+            filter: brightness(1.2);
+        }
+
+        /* Image Hover Effect */
+        .capture-img {
+            transition: all 0.4s cubic-bezier(0.175, 0.885, 0.32, 1.275);
+            border: 2px solid rgba(255,255,255,0.2);
+        }
+        .capture-img:hover {
+            transform: scale(2.5);
+            z-index: 50;
+            border-color: #818cf8;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.5);
+        }
+    </style>
+</head>
+<body>
+
+<div class="max-w-7xl mx-auto glass-panel p-8">
+    <div class="flex justify-between items-center mb-10 border-b border-white/10 pb-8">
+        <div>
+            <h1 class="text-4xl font-black text-white tracking-tighter uppercase">Teacher Admin <span class="text-indigo-400">Portal</span> 🏛️</h1>
+            <p class="text-indigo-200 mt-2 font-medium italic opacity-80">Professional Dashboard for Student Mental Wellness Analytics</p>
+        </div>
+        <button onclick="window.location.href='/'" class="btn-logout text-white px-8 py-3 rounded-full font-black shadow-lg transition flex items-center gap-2">
+            <i class="fa-solid fa-power-off"></i> LOGOUT
+        </button>
+    </div>
+
+    <div class="overflow-x-auto px-2">
+        <table class="min-w-full">
+            <thead>
+                <tr class="text-indigo-400 font-black text-xs">
+                    <th class="py-4 px-6 text-left">Roll Number</th>
+                    <th class="py-4 px-6 text-left">Student Name</th>
+                    <th class="py-4 px-6 text-center">Session Status</th>
+                    <th class="py-4 px-6 text-center">Quiz Result</th>
+                    <th class="py-4 px-6 text-center">Face AI Analysis</th>
+                    <th class="py-4 px-6 text-center">Captured Evidence</th>
+                    <th class="py-4 px-6 text-center">Timestamp</th>
+                </tr>
+            </thead>
+            <tbody id="table-body" class="text-gray-200 font-semibold">
+                </tbody>
+        </table>
+    </div>
+
+    <div id="no-data" class="hidden text-center py-24 text-gray-400">
+        <div class="bg-white/5 w-20 h-20 rounded-full flex items-center justify-center mx-auto mb-6">
+            <i class="fa-solid fa-folder-open text-4xl"></i>
+        </div>
+        <p class="text-xl font-bold tracking-widest uppercase">No assessments found in database.</p>
+    </div>
+</div>
+
+<script>
+    async function loadData() {
+        const tbody = document.getElementById('table-body');
+        const noDataDiv = document.getElementById('no-data');
+
+        try {
+            const res = await fetch('/get_all_assessments');
+            const data = await res.json();
+
+            if (!data || data.length === 0) {
+                noDataDiv.classList.remove('hidden');
+                tbody.innerHTML = "";
+                return;
+            }
+
+            noDataDiv.classList.add('hidden');
+            tbody.innerHTML = ""; 
+
+            data.reverse().forEach(row => {
+                // Colors for results
+                let qColor = row.quiz_mood === 'Happy' ? 'text-emerald-400' : 'text-blue-400';
+                let fColor = row.face_reaction === 'HAPPY' ? 'text-emerald-400' : 'text-rose-400';
+
+                tbody.innerHTML += `
+                    <tr class="group">
+                        <td class="py-5 px-6 font-bold text-indigo-300 border-l-4 border-transparent group-hover:border-indigo-500 rounded-l-xl">${row.roll_number}</td>
+                        <td class="py-5 px-6 font-black text-white">${row.name}</td>
+                        <td class="py-5 px-6 text-center">
+                            <span class="status-badge">${row.status || 'ASSESSMENT'}</span>
+                        </td>
+                        <td class="py-5 px-6 text-center ${qColor} font-black uppercase text-sm">${row.quiz_mood || 'N/A'}</td>
+                        <td class="py-5 px-6 text-center font-black uppercase text-sm ${fColor}">
+                            <i class="fa-solid fa-robot mr-2 text-xs"></i>${row.face_reaction}
+                        </td>
+                        <td class="py-5 px-6 text-center">
+                            <img src="${row.image_data}" 
+                                 class="capture-img w-20 h-14 rounded-xl border-2 border-white/20 object-cover cursor-zoom-in mx-auto hover:scale-[2.5] transition-transform duration-500" 
+                                 onclick="viewFullImage('${row.image_data}')"
+                                 onerror="this.src='https://via.placeholder.com/150?text=No+Photo'">
+                        </td>
+                        <td class="py-5 px-6 text-center text-xs font-bold text-gray-500 rounded-r-xl">${row.date}</td>
+                    </tr>`;
+            });
+        } catch (err) {
+            console.error("Fetch error:", err);
+            noDataDiv.classList.remove('hidden');
+        }
+    }
+
+    function viewFullImage(src) {
+        if(!src || src.includes('Not')) return alert("Evidence not captured.");
+        const win = window.open();
+        win.document.write(`<body style="margin:0; background:#000; display:flex; align-items:center; justify-content:center; height:100vh;">
+            <img src="${src}" style="max-width:90%; border-radius:20px; border:5px solid white; box-shadow:0 0 50px rgba(129,140,248,0.5);">
+        </body>`);
+    }
+    
+    window.onload = loadData;
+</script>
+</body>
+</html>

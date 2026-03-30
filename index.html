@@ -1,0 +1,271 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Mental Health Portal - Premium Experience</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <style>
+        /* 1. Animated Gradient Background */
+        body {
+            background: linear-gradient(-45deg, #1e1b4b, #312e81, #4338ca, #1e1b4b);
+            background-size: 400% 400%;
+            animation: gradientBG 12s ease infinite;
+            min-height: 100vh;
+            font-family: 'Inter', system-ui, -apple-system, sans-serif;
+            color: #f3f4f6;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        /* 2. Professional Glassmorphism */
+        .glass-card {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            -webkit-backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            border-radius: 40px;
+            box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.5);
+        }
+
+        .portal-container { transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1); }
+        .hidden-section { display: none !important; opacity: 0; }
+
+        .fade-out { opacity: 0; transition: opacity 1s ease-out; pointer-events: none; }
+
+        /* 3. Hover Effects for Portal Cards */
+        .portal-item {
+            transition: all 0.5s cubic-bezier(0.23, 1, 0.32, 1);
+            background: rgba(255, 255, 255, 0.03);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+        }
+
+        .portal-item:hover {
+            transform: translateY(-15px) scale(1.02);
+            background: rgba(255, 255, 255, 0.08);
+            border-color: rgba(255, 255, 255, 0.3);
+            box-shadow: 0 20px 40px rgba(0,0,0,0.3);
+        }
+
+        /* 4. Royal Premium Buttons & Inputs */
+        .btn-premium {
+            transition: all 0.4s ease;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            font-weight: 800;
+            padding: 14px !important;
+            font-size: 1rem !important;
+            border-radius: 14px;
+        }
+
+        .btn-premium:hover {
+            transform: scale(1.05);
+            filter: brightness(1.2);
+            box-shadow: 0 0 25px rgba(255, 255, 255, 0.2);
+        }
+
+        input {
+            background: rgba(0, 0, 0, 0.3) !important;
+            border: 1px solid rgba(255, 255, 255, 0.1) !important;
+            color: white !important;
+            padding: 12px 16px !important;
+            font-size: 1rem !important;
+            border-radius: 12px !important;
+            transition: all 0.3s ease;
+            width: 100%;
+        }
+        input:focus {
+            border-color: #818cf8 !important;
+            box-shadow: 0 0 15px rgba(129, 140, 248, 0.3) !important;
+            outline: none;
+        }
+
+        /* Entrance Animation */
+        .animate-pop {
+            animation: popIn 0.8s cubic-bezier(0.17, 0.67, 0.83, 0.67) forwards;
+        }
+
+        @keyframes popIn {
+            from { opacity: 0; transform: scale(0.95); }
+            to { opacity: 1; transform: scale(1); }
+        }
+    </style>
+</head>
+<body class="flex items-center justify-center p-6">
+
+<div id="welcome-screen" class="fixed inset-0 bg-[#0f172a] z-[100] flex flex-col items-center justify-center text-center p-6">
+    <div class="animate-pulse mb-8">
+        <i class="fa-solid fa-heart-pulse text-9xl text-indigo-500 drop-shadow-[0_0_20px_rgba(99,102,241,0.8)]"></i>
+    </div>
+    <h1 class="text-4xl md:text-5xl font-black italic text-gray-100 max-w-4xl leading-tight tracking-tight">
+        "Your mental health is a priority. <br>Your happiness is an essential. <br><span class="text-indigo-400">Your self-care is a necessity.</span>"
+    </h1>
+</div>
+
+<div class="max-w-6xl w-full">
+    <div id="main-selection" class="glass-card p-16 text-center portal-container animate-pop">
+        <h1 class="text-5xl md:text-6xl font-black text-white mb-4 uppercase tracking-tighter text-indigo-100">AI Wellness Portal</h1>
+        <p class="text-indigo-300 font-bold text-xl mb-16 italic tracking-wide">Professional Guidance for a Better Tomorrow</p>
+        
+        <div class="grid grid-cols-1 md:grid-cols-2 gap-12">
+            <div onclick="openPortal('student')" class="portal-item cursor-pointer p-12 rounded-[45px] group">
+                <div class="w-32 h-32 bg-gradient-to-br from-emerald-400 to-teal-600 rounded-[35px] mx-auto mb-10 flex items-center justify-center shadow-2xl group-hover:rotate-12 transition-transform">
+                    <i class="fa-solid fa-user-graduate text-7xl text-white"></i>
+                </div>
+                <h2 class="text-4xl font-black text-white mb-2">Student Portal</h2>
+                <p class="text-emerald-300 mt-2 font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all duration-500">Enter Session</p>
+            </div>
+
+            <div onclick="openPortal('teacher')" class="portal-item cursor-pointer p-12 rounded-[45px] group">
+                <div class="w-32 h-32 bg-gradient-to-br from-amber-400 to-orange-600 rounded-[35px] mx-auto mb-10 flex items-center justify-center shadow-2xl group-hover:-rotate-12 transition-transform">
+                    <i class="fa-solid fa-chalkboard-user text-7xl text-white"></i>
+                </div>
+                <h2 class="text-4xl font-black text-white mb-2">Teacher Admin</h2>
+                <p class="text-amber-300 mt-2 font-bold uppercase tracking-widest opacity-0 group-hover:opacity-100 transition-all duration-500">Access Records</p>
+            </div>
+        </div>
+    </div>
+
+    <div id="portal-window" class="hidden-section glass-card p-10 portal-container max-w-4xl mx-auto">
+        <div class="flex items-center justify-between mb-8 border-b border-white/10 pb-6">
+            <h2 id="portal-title" class="text-2xl italic text-white uppercase tracking-tight font-black"></h2>
+            <button onclick="backToMain()" class="bg-white/5 hover:bg-white/10 text-white px-6 py-2 rounded-full text-xs font-bold border border-white/10 transition">
+                <i class="fa-solid fa-arrow-left mr-2"></i> BACK TO HOME
+            </button>
+        </div>
+
+        <div class="max-w-sm mx-auto"> 
+            <div id="login-section" class="bg-indigo-950/30 p-8 rounded-[25px] border border-white/5 shadow-2xl">
+                <h3 id="login-heading" class="mb-8 text-white uppercase tracking-widest text-center font-bold text-xl">Login</h3>
+                <div class="space-y-4">
+                    <input type="text" id="l_user" placeholder="User ID / Roll No">
+                    <input type="password" id="l_pass" placeholder="Password">
+                </div>
+                <button onclick="handleLogin()" id="login-submit-btn" class="btn-premium w-full mt-8 text-white shadow-xl">
+                    LOG IN <i class="fa-solid fa-chevron-right ml-2 text-xs"></i>
+                </button>
+                <p class="text-center mt-6 text-gray-400 text-sm">
+                    New Member? <button onclick="toggleForm('reg')" class="text-white font-bold underline hover:text-indigo-400 ml-1">Register Now</button>
+                </p>
+            </div>
+
+            <div id="reg-section" class="hidden-section bg-indigo-950/30 p-8 rounded-[25px] border border-white/5 shadow-2xl">
+                <h3 id="reg-heading" class="mb-6 text-white uppercase tracking-widest text-center font-bold text-xl">Join AI</h3>
+                <div id="student-only-fields" class="space-y-3 mb-3">
+                    <input type="text" id="s_name" placeholder="Full Name">
+                    <input type="number" id="s_age" placeholder="Age">
+                </div>
+                <div class="space-y-3">
+                    <input type="text" id="r_user" placeholder="Roll Number / ID">
+                    <input type="password" id="r_pass" placeholder="Password">
+                </div>
+                <button onclick="handleRegister()" id="reg-submit-btn" class="btn-premium w-full mt-8 text-white shadow-xl">
+                    CREATE ACCOUNT <i class="fa-solid fa-user-plus ml-2 text-xs"></i>
+                </button>
+                <p class="text-center mt-6 text-gray-400 text-sm">
+                    Already a user? <button onclick="toggleForm('login')" class="text-white font-bold underline hover:text-indigo-400 ml-1">Go to Login</button>
+                </p>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentMode = ""; 
+
+    setTimeout(() => {
+        document.getElementById('welcome-screen').classList.add('fade-out');
+        setTimeout(() => document.getElementById('welcome-screen').style.display = 'none', 1000);
+    }, 3000);
+
+    function openPortal(type) {
+        currentMode = type;
+        document.getElementById('main-selection').classList.add('hidden-section');
+        document.getElementById('portal-window').classList.remove('hidden-section');
+        
+        const title = document.getElementById('portal-title');
+        const loginBtn = document.getElementById('login-submit-btn');
+        const regBtn = document.getElementById('reg-submit-btn');
+        
+        if(type === 'student') {
+            title.innerText = "STUDENT WELLNESS ACCESS";
+            loginBtn.className = "btn-premium w-full mt-8 text-white bg-gradient-to-r from-emerald-500 to-teal-700 shadow-xl";
+            regBtn.className = "btn-premium w-full mt-8 text-white bg-gradient-to-r from-indigo-500 to-blue-700 shadow-xl";
+            document.getElementById('student-only-fields').classList.remove('hidden-section');
+        } else {
+            title.innerText = "TEACHER ADMIN PORTAL";
+            loginBtn.className = "btn-premium w-full mt-8 text-white bg-gradient-to-r from-amber-500 to-orange-700 shadow-xl";
+            regBtn.className = "btn-premium w-full mt-8 text-white bg-gradient-to-r from-red-500 to-pink-700 shadow-xl";
+            document.getElementById('student-only-fields').classList.add('hidden-section');
+        }
+    }
+
+    function toggleForm(form) {
+        if(form === 'reg') {
+            document.getElementById('login-section').classList.add('hidden-section');
+            document.getElementById('reg-section').classList.remove('hidden-section');
+        } else {
+            document.getElementById('reg-section').classList.add('hidden-section');
+            document.getElementById('login-section').classList.remove('hidden-section');
+        }
+    }
+
+    function backToMain() {
+        document.getElementById('main-selection').classList.remove('hidden-section');
+        document.getElementById('portal-window').classList.add('hidden-section');
+        toggleForm('login');
+    }
+
+    function handleLogin() {
+        if(currentMode === 'student') loginStudent();
+        else loginTeacher();
+    }
+
+    function handleRegister() {
+        if(currentMode === 'student') registerStudent();
+        else registerTeacher();
+    }
+
+    async function registerStudent() {
+        const data = {
+            name: document.getElementById('s_name').value,
+            age: document.getElementById('s_age').value,
+            roll_number: document.getElementById('r_user').value,
+            password: document.getElementById('r_pass').value
+        };
+        const res = await fetch('/register_student', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        alert(result.message);
+    }
+
+    async function loginStudent() {
+        const data = { roll_number: document.getElementById('l_user').value, password: document.getElementById('l_pass').value };
+        const res = await fetch('/login_student', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        if(result.status === 'success') {
+            localStorage.setItem("current_student", data.roll_number);
+            localStorage.setItem("current_student_name", result.name);
+            window.location.href = "/student_dashboard";
+        } else { alert(result.message); }
+    }
+
+    async function registerTeacher() {
+        const data = { username: document.getElementById('r_user').value, password: document.getElementById('r_pass').value };
+        const res = await fetch('/register_teacher', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        alert(result.status === 'success' ? "Teacher Registered!" : result.message);
+    }
+
+    async function loginTeacher() {
+        const data = { username: document.getElementById('l_user').value, password: document.getElementById('l_pass').value };
+        const res = await fetch('/login_teacher', { method: 'POST', headers: {'Content-Type': 'application/json'}, body: JSON.stringify(data) });
+        const result = await res.json();
+        if(result.status === 'success') { window.location.href = "/teacher_dashboard"; } else { alert(result.message); }
+    }
+</script>
+</body>
+</html>

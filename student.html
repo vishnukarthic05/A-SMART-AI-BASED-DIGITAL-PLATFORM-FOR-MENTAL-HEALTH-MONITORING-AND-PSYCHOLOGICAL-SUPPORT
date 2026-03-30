@@ -1,0 +1,394 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <title>AI Therapy Session - Rithika Project</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdn.jsdelivr.net/npm/@vladmandic/face-api/dist/face-api.js"></script>
+    <style>
+        /* 1. Ultra Bright Animated Background */
+        body {
+            background: linear-gradient(-45deg, #ff9a9e, #fad0c4, #fad0c4, #ffd1ff, #a1c4fd);
+            background-size: 400% 400%;
+            animation: gradientBG 15s ease infinite;
+            min-height: 100vh;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            color: #2d3436;
+        }
+
+        @keyframes gradientBG {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+
+        .glass-panel {
+            background: rgba(255, 255, 255, 0.6);
+            backdrop-filter: blur(10px);
+            border-radius: 30px;
+            border: 2px solid rgba(255, 255, 255, 0.3);
+            box-shadow: 0 15px 35px rgba(0,0,0,0.1);
+        }
+
+        .header-bg {
+            background: linear-gradient(135deg, #ff3366 0%, #ba26ff 100%);
+            color: white;
+            border-bottom: 4px solid rgba(255, 255, 255, 0.2);
+        }
+
+        .step-hidden { display: none; }
+        .fade-out { opacity: 0; transition: opacity 1s ease-out; pointer-events: none; }
+
+        .camera-container { 
+            position: relative; width: 480px; height: 360px; margin: 0 auto; 
+            border: 6px solid #fff; border-radius: 20px; overflow: hidden;
+            box-shadow: 0 10px 25px rgba(0,0,0,0.2);
+        }
+        video, #overlay-canvas, #overlay-after, #video-after { position: absolute; top: 0; left: 0; width: 100%; height: 100%; }
+
+        .result-img { 
+            width: 200px; height: 150px; object-fit: cover; 
+            border-radius: 15px; border: 4px solid #fff; box-shadow: 0 8px 20px rgba(0,0,0,0.1);
+        }
+
+        .card-colorful {
+            transition: all 0.3s ease;
+            border-radius: 20px;
+            box-shadow: 0 10px 20px rgba(0,0,0,0.05);
+        }
+        .card-colorful:hover { transform: translateY(-10px) scale(1.02); }
+
+        .compact-media { 
+            background: rgba(255, 255, 255, 0.8); border-radius: 10px; height: 160px; 
+            display: flex; align-items: center; justify-content: center; 
+            overflow: hidden; margin-bottom: 10px; border: 2px dashed #ccc;
+        }
+
+        .btn-colorful {
+            background: linear-gradient(to right, #ff416c, #ff4b2b);
+            transition: 0.3s ease;
+            box-shadow: 0 5px 15px rgba(255, 75, 43, 0.3);
+        }
+        .btn-colorful:hover { transform: scale(1.05); filter: brightness(1.1); }
+    </style>
+</head>
+<body class="p-4 md:p-8 flex items-center justify-center">
+
+<div id="welcome-screen" class="fixed inset-0 bg-white z-[100] flex items-center justify-center p-6 text-center">
+    <div class="max-w-2xl">
+        <i class="fa-solid fa-heart-pulse text-6xl text-pink-500 mb-6 animate-bounce"></i>
+        <h1 class="text-3xl font-black text-gray-800 leading-relaxed italic">
+            "Your mental health is a priority. Your happiness is an essential. Your self-care is a necessity."
+        </h1>
+    </div>
+</div>
+
+<div class="max-w-5xl w-full glass-panel overflow-hidden">
+    <div class="header-bg p-8 flex justify-between items-center shadow-md">
+        <div>
+            <h1 class="text-4xl font-extrabold tracking-tight">Welcome, <span id="s_name_display" class="text-yellow-300"></span>! 👋</h1>
+            <p class="mt-2 text-white/90 font-bold uppercase tracking-widest text-sm">Personal AI Therapy Session</p>
+        </div>
+        <button onclick="window.location.href='/'" class="bg-white text-pink-600 px-8 py-3 rounded-full font-black shadow-lg hover:bg-red-500 hover:text-white transition-all">Logout</button>
+    </div>
+    
+    <div class="p-8">
+        <div id="step-quiz" class="space-y-6">
+            <h2 class="text-xl font-bold text-pink-700 border-b-2 border-pink-100 pb-2">Step 1: Mood Quiz</h2>
+            <div id="quiz-container"></div>
+            <div class="flex justify-between items-center mt-6" id="quiz-nav">
+                <span id="progress" class="font-black text-pink-500 text-lg bg-pink-50 px-4 py-2 rounded-full">Question 1 of 10</span>
+                <button id="next-quiz-btn" onclick="nextQuestion()" class="btn-colorful text-white px-10 py-4 rounded-xl font-black shadow-lg">Next Question <i class="fa-solid fa-arrow-right ml-2"></i></button>
+            </div>
+            <button id="capture-mood-btn" onclick="goToStep2()" class="step-hidden mt-6 w-full bg-gradient-to-r from-green-400 to-teal-500 text-white py-5 rounded-2xl font-black text-2xl shadow-2xl animate-pulse">
+                Quiz Done! Time for a Selfie <i class="fa-solid fa-camera ml-2"></i>
+            </button>
+        </div>
+
+        <div id="step-camera" class="step-hidden text-center space-y-6">
+            <h2 class="text-3xl font-black text-purple-600">Scan Your Face (Before)</h2>
+            <div class="camera-container border-purple-200">
+                <video id="video" autoplay muted></video>
+                <canvas id="overlay-canvas"></canvas>
+            </div>
+            <div id="analysis-text" class="text-xl font-bold text-white bg-purple-600 px-10 py-4 rounded-full inline-block shadow-lg">Starting AI...</div>
+            <div class="mt-4">
+                <button id="cap-btn-manual" onclick="captureFirstMoodManual()" class="bg-gradient-to-r from-purple-500 to-pink-500 text-white px-12 py-4 rounded-full font-black text-xl shadow-2xl hover:scale-110 transition">Capture My Mood</button>
+            </div>
+        </div>
+
+        <div id="step-theory" class="step-hidden space-y-10 text-center">
+            <h2 class="text-4xl font-black text-transparent bg-clip-text bg-gradient-to-r from-pink-500 via-purple-500 to-blue-500 italic decoration-pink-300">
+                "Time for some Relaxation..." 🌈
+            </h2>
+            <div id="therapy-content" class="grid grid-cols-1 md:grid-cols-3 gap-8 pt-6">
+                <div class="card-colorful bg-yellow-50 p-6 shadow-lg border-b-8 border-yellow-400 flex flex-col h-full">
+                    <h3 class="font-black text-xl mb-4 text-yellow-700 uppercase tracking-widest"><i class="fa-solid fa-book mr-2"></i> Books</h3>
+                    <ul id="rec-book" class="space-y-3 text-sm text-blue-700 font-bold underline overflow-y-auto flex-grow"></ul>
+                </div>
+                <div class="card-colorful bg-red-50 p-6 shadow-lg border-b-8 border-red-400 flex flex-col h-full text-center">
+                    <h3 class="font-black text-xl mb-4 text-red-700 uppercase tracking-widest"><i class="fa-solid fa-play mr-2"></i> Video</h3>
+                    <div class="compact-media flex-grow relative border-red-200 dashed">
+                        <video id="video-player" controls class="w-full h-full hidden object-contain"></video>
+                        <p id="v-placeholder" class="text-red-400 font-bold italic">Choose a video</p>
+                    </div>
+                    <div id="v-list" class="mt-2 text-indigo-700 font-black underline cursor-pointer"></div>
+                </div>
+                <div class="card-colorful bg-green-50 p-6 shadow-lg border-b-8 border-green-400 flex flex-col h-full text-center">
+                    <h3 class="font-black text-xl mb-4 text-green-700 uppercase tracking-widest"><i class="fa-solid fa-music mr-2"></i> Audio</h3>
+                    <div class="compact-media flex-grow flex flex-col justify-center border-green-200 dashed">
+                        <audio id="music-player" controls class="hidden w-full px-2"></audio>
+                        <p id="a-placeholder" class="text-green-500 font-bold italic">Choose audio</p>
+                    </div>
+                    <div id="a-list" class="mt-2 text-indigo-700 font-black underline cursor-pointer"></div>
+                </div>
+            </div>
+            <button id="after-therapy-btn" onclick="goToStep4Camera()" class="step-hidden w-full bg-gradient-to-r from-blue-500 to-indigo-600 text-white py-5 rounded-2xl font-black text-2xl shadow-2xl animate-bounce">
+                Explore Finished! Scan After Therapy <i class="fa-solid fa-camera ml-2"></i>
+            </button>
+        </div>
+
+        <div id="step-camera-after" class="step-hidden text-center space-y-6">
+            <h2 class="text-3xl font-black text-blue-600 italic">Final Assessment ✨</h2>
+            <div class="camera-container border-blue-200">
+                <video id="video-after" autoplay muted></video>
+                <canvas id="overlay-after"></canvas>
+            </div>
+            <div id="final-analysis-text" class="text-xl font-bold text-white bg-blue-600 px-10 py-4 rounded-full inline-block shadow-lg">Position your face...</div>
+            <div class="mt-4">
+                <button onclick="captureFinalMoodManual()" class="bg-gradient-to-r from-teal-500 to-blue-500 text-white px-12 py-4 rounded-full font-black text-xl shadow-2xl hover:scale-110 transition">Capture Final Mood</button>
+            </div>
+        </div>
+
+        <div id="step-final" class="step-hidden text-center space-y-8">
+            <h2 class="text-3xl font-black text-pink-700 uppercase tracking-tighter">Your Journey Summary</h2>
+            <div class="bg-white/70 p-8 rounded-[30px] shadow-xl grid grid-cols-1 md:grid-cols-2 gap-10 border-4 border-white">
+                <div class="space-y-4">
+                    <p class="font-bold text-gray-500 uppercase tracking-widest text-xs">Before Session</p>
+                    <img id="img-before" class="result-img mx-auto" src="">
+                    <p id="mood-before-txt" class="text-2xl font-black text-red-500">-</p>
+                </div>
+                <div class="space-y-4">
+                    <p class="font-bold text-pink-500 uppercase tracking-widest text-xs">After Session</p>
+                    <img id="img-after" class="result-img mx-auto" src="">
+                    <p id="mood-after-txt" class="text-4xl font-black text-green-600">-</p>
+                </div>
+            </div>
+            <div id="advice-box" class="text-3xl font-black p-8 bg-white/80 rounded-3xl border-2 border-pink-100 italic text-pink-900 shadow-inner">"Analyzing..."</div>
+            <div id="safety-alert" class="step-hidden bg-red-100 border-4 border-red-500 p-10 rounded-3xl animate-pulse">
+                <h3 class="text-red-700 font-black text-3xl mb-4">🚨 Stay Strong. Need Support?</h3>
+                <a href="tel:+919876543210" class="inline-block bg-red-600 text-white px-12 py-5 rounded-full font-black text-2xl shadow-2xl hover:scale-105 transition">Call Helpline</a>
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    let currentQ = 0, firstMood = "", finalMood = "", imgBefore = "", imgAfter = "";
+    let clicks = { book: false, video: false, audio: false };
+    const video = document.getElementById('video');
+    const overlay = document.getElementById('overlay-canvas');
+
+    document.getElementById('s_name_display').innerText = localStorage.getItem('current_student_name') || "Student";
+
+    setTimeout(() => {
+        document.getElementById('welcome-screen').classList.add('fade-out');
+        setTimeout(() => document.getElementById('welcome-screen').style.display = 'none', 1000);
+    }, 3000);
+
+    const questions = [
+        { q: "How is your sleep lately?", options: ["I sleep well.", "I feel scared.", "I cry often.", "I am angry."] },
+        { q: "Future thoughts?", options: ["Positive", "Fearful", "Sad", "Annoyed"] },
+        { q: "With friends?", options: ["Enjoying", "Fighting", "Avoiding", "Lonely"] },
+        { q: "Facing problems?", options: ["Solve it", "Get scared", "Give up", "Shout"] },
+        { q: "Control feelings?", options: ["Yes", "Cry easily", "Get mad", "Panic"] },
+        { q: "Energy level?", options: ["Full energy", "Low", "Restless", "Tired"] },
+        { q: "Making mistakes?", options: ["Learn", "Cry", "Get angry", "Scared"] },
+        { q: "Thinking now?", options: ["Good thoughts", "Bad thoughts", "Unfair", "Sad memories"] },
+        { q: "Body feel?", options: ["Relaxed", "Tight muscles", "Chest heavy", "Shaking"] },
+        { q: "One word for life?", options: ["Beautiful", "Sad", "Scary", "Unfair"] }
+    ];
+
+    function loadQuestion() {
+        const q = questions[currentQ];
+        const container = document.getElementById('quiz-container');
+        if(!container) return;
+
+        container.innerHTML = `
+            <div class="p-8 bg-white/80 border-2 border-pink-100 rounded-3xl shadow-md">
+                <p class="text-xl font-black text-gray-800 mb-6">${currentQ + 1}. ${q.q}</p>
+                <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                    ${q.options.map((opt) => `
+                        <label class="p-5 border-2 border-white rounded-2xl cursor-pointer hover:bg-pink-50 flex items-center bg-white/50 transition-all font-bold text-lg shadow-sm">
+                            <input type="radio" name="quiz" value="${opt}" class="w-6 h-6 mr-4 text-pink-600">
+                            <span class="font-bold text-gray-700">${opt}</span>
+                        </label>
+                    `).join('')}
+                </div>
+            </div>`;
+        document.getElementById('progress').innerText = `Question ${currentQ + 1} of 10`;
+    }
+
+    function nextQuestion() {
+        if(!document.querySelector('input[name="quiz"]:checked')) return alert("Select answer!");
+        
+        // Quiz Mood Calculation Logic (Simple mapping for this demo)
+        const selected = document.querySelector('input[name="quiz"]:checked').value;
+        if(currentQ === 9) {
+            // Last question - set quiz mood based on last answer for demo
+            firstMood = ["Beautiful", "Positive", "Solve it"].includes(selected) ? "Happy" : "Sad";
+            document.getElementById('mood-before-txt').innerText = firstMood;
+        }
+
+        if (currentQ < 9) { currentQ++; loadQuestion(); }
+        else { 
+            document.getElementById('quiz-nav').classList.add('hidden'); 
+            document.getElementById('capture-mood-btn').classList.remove('step-hidden'); 
+        }
+    }
+
+    async function goToStep2() {
+        document.getElementById('step-quiz').classList.add('step-hidden');
+        document.getElementById('step-camera').classList.remove('step-hidden');
+        await initAI(video, overlay);
+    }
+
+    async function initAI(vidEl, canvasEl) {
+        const MODEL_URL = 'https://cdn.jsdelivr.net/npm/@vladmandic/face-api/model/';
+        await faceapi.nets.tinyFaceDetector.loadFromUri(MODEL_URL);
+        await faceapi.nets.faceExpressionNet.loadFromUri(MODEL_URL);
+        const stream = await navigator.mediaDevices.getUserMedia({ video: {} });
+        vidEl.srcObject = stream;
+        vidEl.addEventListener('play', () => {
+            const displaySize = { width: 480, height: 360 };
+            faceapi.matchDimensions(canvasEl, displaySize);
+            setInterval(async () => {
+                const detections = await faceapi.detectSingleFace(vidEl, new faceapi.TinyFaceDetectorOptions()).withFaceExpressions();
+                const ctx = canvasEl.getContext('2d');
+                ctx.clearRect(0,0,480,360);
+                if (detections) {
+                    const resized = faceapi.resizeResults(detections, displaySize);
+                    faceapi.draw.drawDetections(canvasEl, resized);
+                    const mood = Object.keys(detections.expressions).reduce((a, b) => detections.expressions[a] > detections.expressions[b] ? a : b).toUpperCase();
+                    if(vidEl.id === 'video') document.getElementById('analysis-text').innerText = "Live: " + mood;
+                    else document.getElementById('final-analysis-text').innerHTML = `Live Mood: <span class="text-yellow-300 font-black">${mood}</span>`;
+                    window.currentLiveMood = mood;
+                }
+            }, 200);
+        });
+    }
+
+    function captureFirstMoodManual() {
+        if(!window.currentLiveMood) return alert("Detecting AI...");
+        const moodAtCapture = window.currentLiveMood;
+        const canvas = document.createElement('canvas');
+        canvas.width = 480; canvas.height = 360;
+        canvas.getContext('2d').drawImage(video, 0, 0, 480, 360);
+        imgBefore = canvas.toDataURL('image/png');
+        
+        // Save initial capture
+        saveToDatabase(moodAtCapture, "Before Therapy", imgBefore, firstMood);
+        goToStep3();
+    }
+
+    function goToStep3() {
+        document.getElementById('step-camera').classList.add('step-hidden');
+        document.getElementById('step-theory').classList.remove('step-hidden');
+        const moodData = {
+            "Happy": { books: [{n: "As a Man Thinketh", l: "https://www.gutenberg.org/ebooks/4507"}], v: "/static/videos/happy.mp4", a: "/static/music/happy_m1.mp3" },
+            "Sad": { books: [{n: "Meditations", l: "https://www.gutenberg.org/ebooks/2680"}], v: "/static/videos/sad.mp4", a: "/static/music/sad_m1.mp3" }
+        }[firstMood] || { books: [{n: "Daily Peace", l: "https://www.gutenberg.org"}], v: "/static/videos/happy.mp4", a: "/static/music/happy_m1.mp3" };
+
+        document.getElementById('rec-book').innerHTML = moodData.books.map(b => `<li><a href="${b.l}" target="_blank" onclick="track('book')">📖 ${b.n}</a></li>`).join('');
+        document.getElementById('v-list').innerHTML = `<p onclick="playV('${moodData.v}')" class="cursor-pointer text-pink-600 font-black">▶ Play Therapy Video</p>`;
+        document.getElementById('a-list').innerHTML = `<p onclick="playA('${moodData.a}')" class="cursor-pointer text-pink-600 font-black">🎵 Play Relaxation Audio</p>`;
+    }
+
+    function playV(url) { 
+        const p = document.getElementById('video-player'); 
+        const placeholder = document.getElementById('v-placeholder');
+        p.src = url; p.classList.remove('hidden'); 
+        if(placeholder) placeholder.classList.add('hidden');
+        p.style.maxWidth = "100%"; p.load(); p.play(); track('video'); 
+    }
+
+    function playA(url) { 
+        const p = document.getElementById('music-player'); 
+        const placeholder = document.getElementById('a-placeholder');
+        p.src = url; p.classList.remove('hidden'); 
+        if(placeholder) placeholder.classList.add('hidden');
+        p.load(); p.play(); track('audio'); 
+    }
+
+    function track(t) { clicks[t] = true; if(clicks.book && clicks.video && clicks.audio) document.getElementById('after-therapy-btn').classList.remove('step-hidden'); }
+
+    async function goToStep4Camera() {
+        document.getElementById('step-theory').classList.add('step-hidden');
+        document.getElementById('step-camera-after').classList.remove('step-hidden');
+        const vA = document.getElementById('video-after');
+        const oA = document.getElementById('overlay-after');
+        await initAI(vA, oA);
+    }
+
+    async function captureFinalMoodManual() {
+        if(!window.currentLiveMood) return alert("Detecting AI...");
+        const vA = document.getElementById('video-after');
+        finalMood = window.currentLiveMood;
+        
+        const c = document.createElement('canvas');
+        c.width = 480; c.height = 360;
+        c.getContext('2d').drawImage(vA, 0, 0, 480, 360);
+        imgAfter = c.toDataURL('image/png');
+
+        const quizMoodResult = document.getElementById('mood-before-txt').innerText || "N/A";
+        saveToDatabase(finalMood, "After Therapy", imgAfter, quizMoodResult);
+
+        document.getElementById('step-camera-after').classList.add('step-hidden');
+        document.getElementById('step-final').classList.remove('step-hidden');
+        document.getElementById('img-before').src = imgBefore;
+        document.getElementById('img-after').src = imgAfter;
+        document.getElementById('mood-after-txt').innerText = finalMood;
+
+        if(["HAPPY", "NEUTRAL"].includes(finalMood)) {
+            document.getElementById('advice-box').innerText = "😊 Pleasant Progress! Therapy was effective.";
+        } else {
+            document.getElementById('advice-box').innerText = "Take deep breaths. We are here to support you.";
+            document.getElementById('safety-alert').classList.remove('step-hidden');
+        }
+    }
+
+    async function saveToDatabase(faceMood, status, imageBase64, quizResult) {
+    const data = {
+      
+        roll_number: localStorage.getItem("current_student") || "UnknownID",
+        name: localStorage.getItem("current_student_name") || "Student",
+        face_reaction: faceMood,
+        quiz_mood: quizResult || "N/A", 
+        status: status,
+        image_data: imageBase64,
+        
+        date: new Date().toLocaleString('en-IN', { timeZone: 'Asia/Kolkata' })
+    };
+
+    console.log("Sending Data:", data); // Check if data is okay in Console
+
+    try {
+        const res = await fetch('/submit_assessment', { 
+            method: 'POST', 
+            headers: { 'Content-Type': 'application/json' }, 
+            body: JSON.stringify(data) 
+        });
+        const result = await res.json();
+        console.log("Response:", result.message);
+    } catch (err) {
+        console.error("Error saving to database:", err);
+    }
+}
+
+    document.addEventListener('DOMContentLoaded', () => {
+        loadQuestion();
+    });
+</script>
+</body>
+</html>
